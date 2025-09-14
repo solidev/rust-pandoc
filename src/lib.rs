@@ -29,6 +29,8 @@ use std::env;
 use std::process::Command;
 
 #[derive(PartialEq, Copy, Clone, Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
 pub enum TrackChanges {
     Accept,
     Reject,
@@ -46,6 +48,8 @@ impl std::fmt::Display for TrackChanges {
 }
 
 #[derive(PartialEq, Copy, Clone, Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
 pub enum EmailObfuscation {
     None,
     Javascript,
@@ -65,6 +69,8 @@ impl std::fmt::Display for EmailObfuscation {
 pub type URL = String;
 
 #[derive(PartialEq, Clone, Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
 pub enum Tld {
     Chapter,
     Section,
@@ -72,6 +78,8 @@ pub enum Tld {
 }
 
 #[derive(PartialEq, Clone, Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
 #[non_exhaustive]
 pub enum PandocOption {
     /// --data-dir=DIRECTORY
@@ -273,6 +281,8 @@ pub enum PandocOption {
 }
 
 #[derive(PartialEq, Clone, Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
 #[non_exhaustive]
 pub enum PandocRuntimeSystemOption {
     /// -M<size>
@@ -366,25 +376,19 @@ impl PandocOption {
             ReferenceDocx(ref file) => {
                 pandoc.args([&format!("--reference-docx={}", file.display())])
             }
-            ReferenceDoc(ref file) => {
-                pandoc.args([&format!("--reference-doc={}", file.display())])
-            }
+            ReferenceDoc(ref file) => pandoc.args([&format!("--reference-doc={}", file.display())]),
             EpubStylesheet(ref file) => {
                 pandoc.args([&format!("--epub-stylesheet={}", file.display())])
             }
             EpubCoverImage(ref file) => {
                 pandoc.args([&format!("--epub-cover-image={}", file.display())])
             }
-            EpubMetadata(ref file) => {
-                pandoc.args([&format!("--epub-metadata={}", file.display())])
-            }
+            EpubMetadata(ref file) => pandoc.args([&format!("--epub-metadata={}", file.display())]),
             EpubEmbedFont(ref file) => {
                 pandoc.args([&format!("--epub-embed-font={}", file.display())])
             }
             EpubChapterLevel(num) => pandoc.args([&format!("--epub-chapter-level={}", num)]),
-            PdfEngine(ref program) => {
-                pandoc.args([&format!("--pdf-engine={}", program.display())])
-            }
+            PdfEngine(ref program) => pandoc.args([&format!("--pdf-engine={}", program.display())]),
             PdfEngineOpt(ref s) => pandoc.args([&format!("--pdf-engine-opt={}", s)]),
             Citeproc => pandoc.args(["--citeproc"]),
             Bibliography(ref file) => pandoc.args([&format!("--bibliography={}", file.display())]),
@@ -466,6 +470,8 @@ impl std::fmt::Display for DocumentClass {
 
 /// typesafe access to -t FORMAT, -w FORMAT, --to=FORMAT, --write=FORMAT
 #[derive(Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
 #[non_exhaustive]
 pub enum OutputFormat {
     /// native Haskell
@@ -603,6 +609,8 @@ impl std::fmt::Display for OutputFormat {
 
 /// typesafe access to -f FORMAT, -r FORMAT, --from=FORMAT, --read=FORMAT
 #[derive(Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
 #[non_exhaustive]
 pub enum InputFormat {
     /// native Haskell
@@ -687,6 +695,8 @@ impl std::fmt::Display for InputFormat {
 
 #[allow(missing_docs)]
 #[derive(Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
 #[non_exhaustive]
 pub enum MarkdownExtension {
     Smart,
@@ -1076,9 +1086,11 @@ impl Pandoc {
         }
 
         #[cfg(windows)]
-        let os_specific_paths: &[PathBuf] = &[
-            PathBuf::from(env::var("LOCALAPPDATA").expect("LOCALAPPDATA not set")).join(r#"\Pandoc\"#)
-        ];
+        let os_specific_paths: &[PathBuf] =
+            &[
+                PathBuf::from(env::var("LOCALAPPDATA").expect("LOCALAPPDATA not set"))
+                    .join(r#"\Pandoc\"#),
+            ];
         #[cfg(not(windows))]
         let os_specific_paths: &[PathBuf] = &[];
 
@@ -1233,7 +1245,9 @@ impl Pandoc {
         match output_kind {
             Some(OutputKind::File(name)) => Ok(PandocOutput::ToFile(name)),
             Some(OutputKind::Pipe) => match output_format {
-                Some((OutputFormat::Pdf | OutputFormat::Docx, ..)) => Ok(PandocOutput::ToBufferRaw(output)),
+                Some((OutputFormat::Pdf | OutputFormat::Docx, ..)) => {
+                    Ok(PandocOutput::ToBufferRaw(output))
+                }
 
                 _ => match String::from_utf8(output) {
                     Ok(string) => Ok(PandocOutput::ToBuffer(string)),

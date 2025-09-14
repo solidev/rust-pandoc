@@ -5,7 +5,7 @@ edition = "2021"
 authors = [
   "Oliver Schneider <rust-pandoc61914191@oli-obk.de>",
   "Felix S. Klock II <pnkfelix@pnkfx.org>",
-  "Chris Krycho <chris@chriskrycho.com>"
+  "Chris Krycho <chris@chriskrycho.com>",
 ]
 readme = "README.md"
 keywords = ["latex", "markdown"]
@@ -16,3 +16,8 @@ description = "a library API that wraps calls to the pandoc 2.x executable"
 
 [dependencies]
 itertools = "0.14"
+serde = { version = "1.0", features = ["derive"], optional = true }
+
+[features]
+default = []
+serde = ["dep:serde"]
