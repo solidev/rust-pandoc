@@ -856,6 +856,7 @@ pub struct Pandoc {
     args: Vec<(String, String)>,
     options: Vec<PandocOption>,
     print_pandoc_cmdline: bool,
+    environment: Vec<(String, String)>,
 }
 
 /// Convenience function to call Pandoc::new()
@@ -1071,6 +1072,17 @@ impl Pandoc {
         self
     }
 
+    /// Add or overwrite an environment variable for the pandoc subprocess.
+    pub fn set_env<T: AsRef<str> + ?Sized, U: AsRef<str> + ?Sized>(
+        &mut self,
+        key: &T,
+        value: &U,
+    ) -> &mut Pandoc {
+        self.environment
+            .push((key.as_ref().to_owned(), value.as_ref().to_owned()));
+        self
+    }
+
     fn run(self) -> Result<Vec<u8>, PandocError> {
         let mut cmd = Command::new("pandoc");
         if let Some((ref format, ref extensions)) = self.input_format {
@@ -1110,6 +1122,9 @@ impl Pandoc {
         )
         .collect();
         cmd.env("PATH", path);
+        for (key, val) in self.environment {
+            cmd.env(key, val);
+        }
         let output = self.output.ok_or(PandocError::NoOutputSpecified)?;
         let input = self.input.ok_or(PandocError::NoInputSpecified)?;
         let input = match input {
