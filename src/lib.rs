@@ -366,25 +366,19 @@ impl PandocOption {
             ReferenceDocx(ref file) => {
                 pandoc.args([&format!("--reference-docx={}", file.display())])
             }
-            ReferenceDoc(ref file) => {
-                pandoc.args([&format!("--reference-doc={}", file.display())])
-            }
+            ReferenceDoc(ref file) => pandoc.args([&format!("--reference-doc={}", file.display())]),
             EpubStylesheet(ref file) => {
                 pandoc.args([&format!("--epub-stylesheet={}", file.display())])
             }
             EpubCoverImage(ref file) => {
                 pandoc.args([&format!("--epub-cover-image={}", file.display())])
             }
-            EpubMetadata(ref file) => {
-                pandoc.args([&format!("--epub-metadata={}", file.display())])
-            }
+            EpubMetadata(ref file) => pandoc.args([&format!("--epub-metadata={}", file.display())]),
             EpubEmbedFont(ref file) => {
                 pandoc.args([&format!("--epub-embed-font={}", file.display())])
             }
             EpubChapterLevel(num) => pandoc.args([&format!("--epub-chapter-level={}", num)]),
-            PdfEngine(ref program) => {
-                pandoc.args([&format!("--pdf-engine={}", program.display())])
-            }
+            PdfEngine(ref program) => pandoc.args([&format!("--pdf-engine={}", program.display())]),
             PdfEngineOpt(ref s) => pandoc.args([&format!("--pdf-engine-opt={}", s)]),
             Citeproc => pandoc.args(["--citeproc"]),
             Bibliography(ref file) => pandoc.args([&format!("--bibliography={}", file.display())]),
@@ -846,6 +840,7 @@ pub struct Pandoc {
     args: Vec<(String, String)>,
     options: Vec<PandocOption>,
     print_pandoc_cmdline: bool,
+    environment: Vec<(String, String)>,
 }
 
 /// Convenience function to call Pandoc::new()
@@ -1061,6 +1056,17 @@ impl Pandoc {
         self
     }
 
+    /// Add or overwrite an environment variable for the pandoc subprocess.
+    pub fn set_env<T: AsRef<str> + ?Sized, U: AsRef<str> + ?Sized>(
+        &mut self,
+        key: &T,
+        value: &U,
+    ) -> &mut Pandoc {
+        self.environment
+            .push((key.as_ref().to_owned(), value.as_ref().to_owned()));
+        self
+    }
+
     fn run(self) -> Result<Vec<u8>, PandocError> {
         let mut cmd = Command::new("pandoc");
         if let Some((ref format, ref extensions)) = self.input_format {
@@ -1076,9 +1082,11 @@ impl Pandoc {
         }
 
         #[cfg(windows)]
-        let os_specific_paths: &[PathBuf] = &[
-            PathBuf::from(env::var("LOCALAPPDATA").expect("LOCALAPPDATA not set")).join(r#"\Pandoc\"#)
-        ];
+        let os_specific_paths: &[PathBuf] =
+            &[
+                PathBuf::from(env::var("LOCALAPPDATA").expect("LOCALAPPDATA not set"))
+                    .join(r#"\Pandoc\"#),
+            ];
         #[cfg(not(windows))]
         let os_specific_paths: &[PathBuf] = &[];
 
@@ -1098,6 +1106,9 @@ impl Pandoc {
         )
         .collect();
         cmd.env("PATH", path);
+        for (key, val) in self.environment {
+            cmd.env(key, val);
+        }
         let output = self.output.ok_or(PandocError::NoOutputSpecified)?;
         let input = self.input.ok_or(PandocError::NoInputSpecified)?;
         let input = match input {
@@ -1233,7 +1244,9 @@ impl Pandoc {
         match output_kind {
             Some(OutputKind::File(name)) => Ok(PandocOutput::ToFile(name)),
             Some(OutputKind::Pipe) => match output_format {
-                Some((OutputFormat::Pdf | OutputFormat::Docx, ..)) => Ok(PandocOutput::ToBufferRaw(output)),
+                Some((OutputFormat::Pdf | OutputFormat::Docx, ..)) => {
+                    Ok(PandocOutput::ToBufferRaw(output))
+                }
 
                 _ => match String::from_utf8(output) {
                     Ok(string) => Ok(PandocOutput::ToBuffer(string)),
