@@ -1,11 +1,12 @@
 [package]
 name = "pandoc"
-version = "0.8.11"
-edition = "2021"
+version = "0.9.0"
+edition = "2024"
 authors = [
   "Oliver Schneider <rust-pandoc61914191@oli-obk.de>",
   "Felix S. Klock II <pnkfelix@pnkfx.org>",
   "Chris Krycho <chris@chriskrycho.com>",
+  "BARBIER Jean-Matthieu <jm.barbier@solidev.net>",
 ]
 readme = "README.md"
 keywords = ["latex", "markdown"]
@@ -15,8 +16,11 @@ license = "MIT/Apache-2.0"
 description = "a library API that wraps calls to the pandoc 2.x executable"
 
 [dependencies]
-itertools = "0.14"
+itertools = "0.15"
 serde = { version = "1.0", features = ["derive"], optional = true }
+
+[dev-dependencies]
+serde_json = "1.0"
 
 [features]
 default = []

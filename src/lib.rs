@@ -293,8 +293,8 @@ impl PandocOption {
     fn apply<'a>(&self, pandoc: &'a mut Command) -> &'a mut Command {
         use crate::PandocOption::*;
         use crate::Tld::*;
-        match *self {
-            NumberOffset(ref nums) => {
+        match self {
+            NumberOffset(nums) => {
                 let nums = nums.iter().fold(String::new(), |b, n| {
                     if b.is_empty() {
                         format!("{}", n)
@@ -304,8 +304,8 @@ impl PandocOption {
                 });
                 pandoc.args([&format!("--number-offset={}", nums)])
             }
-            DataDir(ref dir) => pandoc.args([&format!("--data-dir={}", dir.display())]),
-            Defaults(ref p) => pandoc.args([&format!("--defaults={}", p.display())]),
+            DataDir(dir) => pandoc.args([&format!("--data-dir={}", dir.display())]),
+            Defaults(p) => pandoc.args([&format!("--defaults={}", p.display())]),
             Strict => pandoc.args(["--strict"]),
             ParseRaw => pandoc.args(["--parse-raw"]),
             Smart => pandoc.args(["--smart"]),
@@ -313,24 +313,24 @@ impl PandocOption {
             #[allow(deprecated)]
             BaseHeaderLevel(n) => pandoc.args([&format!("--base-header-level={}", n)]),
             ShiftHeadingLevelBy(n) => pandoc.args([&format!("--shift-heading-level-by={}", n)]),
-            IndentedCodeClasses(ref s) => pandoc.args([&format!("--indented-code-classes={}", s)]),
-            Filter(ref program) => pandoc.args([&format!("--filter={}", program.display())]),
-            LuaFilter(ref script) => pandoc.args([&format!("--lua-filter={}", script.display())]),
+            IndentedCodeClasses(s) => pandoc.args([&format!("--indented-code-classes={}", s)]),
+            Filter(program) => pandoc.args([&format!("--filter={}", program.display())]),
+            LuaFilter(script) => pandoc.args([&format!("--lua-filter={}", script.display())]),
             Normalize => pandoc.args(["--normalize"]),
             PreserveTabs => pandoc.args(["--preserve-tabs"]),
             TabStop(n) => pandoc.args([&format!("--tab-stop={}", n)]),
-            TrackChanges(ref v) => pandoc.args([&format!("--track-changes={}", v)]),
-            ExtractMedia(ref p) => pandoc.args([&format!("--extract-media={}", p.display())]),
+            TrackChanges(v) => pandoc.args([&format!("--track-changes={}", v)]),
+            ExtractMedia(p) => pandoc.args([&format!("--extract-media={}", p.display())]),
             Standalone => pandoc.args(["--standalone"]),
-            Template(ref p) => pandoc.args([&format!("--template={}", p.display())]),
-            Meta(ref k, Some(ref v)) => pandoc.args(["-M", &format!("{}:{}", k, v)]),
-            Meta(ref k, None) => pandoc.args(["-M", k]),
-            Var(ref k, Some(ref v)) => pandoc.args(["-V", &format!("{}:{}", k, v)]),
-            Var(ref k, None) => pandoc.args(["-V", k]),
-            PrintDefaultTemplate(ref f) => {
+            Template(p) => pandoc.args([&format!("--template={}", p.display())]),
+            Meta(k, Some(v)) => pandoc.args(["-M", &format!("{}:{}", k, v)]),
+            Meta(k, None) => pandoc.args(["-M", k]),
+            Var(k, Some(v)) => pandoc.args(["-V", &format!("{}:{}", k, v)]),
+            Var(k, None) => pandoc.args(["-V", k]),
+            PrintDefaultTemplate(f) => {
                 pandoc.args([&format!("--print-default-template={}", f)])
             }
-            PrintDefaultDataFile(ref f) => {
+            PrintDefaultDataFile(f) => {
                 pandoc.args([&format!("--print-default-data-file={}", f.display())])
             }
             NoWrap => pandoc.args(["--wrap=none"]),
@@ -338,14 +338,14 @@ impl PandocOption {
             TableOfContents => pandoc.args(["--table-of-contents"]),
             TableOfContentsDepth(d) => pandoc.args([&format!("--toc-depth={}", d)]),
             NoHighlight => pandoc.args(["--no-highlight"]),
-            HighlightStyle(ref s) => pandoc.args([&format!("--highlight-style={}", s)]),
-            IncludeInHeader(ref p) => {
+            HighlightStyle(s) => pandoc.args([&format!("--highlight-style={}", s)]),
+            IncludeInHeader(p) => {
                 pandoc.args([&format!("--include-in-header={}", p.display())])
             }
-            IncludeBeforeBody(ref p) => {
+            IncludeBeforeBody(p) => {
                 pandoc.args([&format!("--include-before-body={}", p.display())])
             }
-            IncludeAfterBody(ref p) => {
+            IncludeAfterBody(p) => {
                 pandoc.args([&format!("--include-after-body={}", p.display())])
             }
             SelfContained => pandoc.args(["--self-contained"]),
@@ -364,48 +364,48 @@ impl PandocOption {
             Incremental => pandoc.args(["--incremental"]),
             SlideLevel(n) => pandoc.args(&[format!("--slide-level={}", n)]),
             SectionDivs => pandoc.args(["--section-divs"]),
-            DefaultImageExtension(ref s) => {
+            DefaultImageExtension(s) => {
                 pandoc.args(&[format!("--default-image-extension={}", s)])
             }
             EmailObfuscation(o) => pandoc.args(&[format!("--email-obfuscation={}", o)]),
-            IdPrefix(ref s) => pandoc.args(&[format!("--id-prefix={}", s)]),
-            TitlePrefix(ref s) => pandoc.args(&[format!("--title-prefix={}", s)]),
-            Css(ref url) => pandoc.args(&[format!("--css={}", url)]),
-            ReferenceOdt(ref file) => pandoc.args(&[format!("--reference-odt={}", file.display())]),
+            IdPrefix(s) => pandoc.args(&[format!("--id-prefix={}", s)]),
+            TitlePrefix(s) => pandoc.args(&[format!("--title-prefix={}", s)]),
+            Css(url) => pandoc.args(&[format!("--css={}", url)]),
+            ReferenceOdt(file) => pandoc.args(&[format!("--reference-odt={}", file.display())]),
             #[allow(deprecated)]
-            ReferenceDocx(ref file) => {
+            ReferenceDocx(file) => {
                 pandoc.args([&format!("--reference-docx={}", file.display())])
             }
-            ReferenceDoc(ref file) => pandoc.args([&format!("--reference-doc={}", file.display())]),
-            EpubStylesheet(ref file) => {
+            ReferenceDoc(file) => pandoc.args([&format!("--reference-doc={}", file.display())]),
+            EpubStylesheet(file) => {
                 pandoc.args([&format!("--epub-stylesheet={}", file.display())])
             }
-            EpubCoverImage(ref file) => {
+            EpubCoverImage(file) => {
                 pandoc.args([&format!("--epub-cover-image={}", file.display())])
             }
-            EpubMetadata(ref file) => pandoc.args([&format!("--epub-metadata={}", file.display())]),
-            EpubEmbedFont(ref file) => {
+            EpubMetadata(file) => pandoc.args([&format!("--epub-metadata={}", file.display())]),
+            EpubEmbedFont(file) => {
                 pandoc.args([&format!("--epub-embed-font={}", file.display())])
             }
             EpubChapterLevel(num) => pandoc.args([&format!("--epub-chapter-level={}", num)]),
-            PdfEngine(ref program) => pandoc.args([&format!("--pdf-engine={}", program.display())]),
-            PdfEngineOpt(ref s) => pandoc.args([&format!("--pdf-engine-opt={}", s)]),
+            PdfEngine(program) => pandoc.args([&format!("--pdf-engine={}", program.display())]),
+            PdfEngineOpt(s) => pandoc.args([&format!("--pdf-engine-opt={}", s)]),
             Citeproc => pandoc.args(["--citeproc"]),
-            Bibliography(ref file) => pandoc.args([&format!("--bibliography={}", file.display())]),
-            Csl(ref file) => pandoc.args([&format!("--csl={}", file.display())]),
-            CitationAbbreviations(ref f) => {
+            Bibliography(file) => pandoc.args([&format!("--bibliography={}", file.display())]),
+            Csl(file) => pandoc.args([&format!("--csl={}", file.display())]),
+            CitationAbbreviations(f) => {
                 pandoc.args([&format!("--citation-abbreviations={}", f.display())])
             }
             Natbib => pandoc.args(["--natbib"]),
             Biblatex => pandoc.args(["--biblatex"]),
-            LatexMathML(Some(ref url)) => pandoc.args([&format!("--latexmathml={}", url)]),
-            AsciiMathML(Some(ref url)) => pandoc.args([&format!("--asciimathml={}", url)]),
-            MathML(Some(ref url)) => pandoc.args([&format!("--mathml={}", url)]),
-            MimeTex(Some(ref url)) => pandoc.args([&format!("--mimetex={}", url)]),
-            WebTex(Some(ref url)) => pandoc.args([&format!("--webtex={}", url)]),
-            JsMath(Some(ref url)) => pandoc.args([&format!("--jsmath={}", url)]),
-            MathJax(Some(ref url)) => pandoc.args([&format!("--mathjax={}", url)]),
-            Katex(Some(ref url)) => pandoc.args([&format!("--katex={}", url)]),
+            LatexMathML(Some(url)) => pandoc.args([&format!("--latexmathml={}", url)]),
+            AsciiMathML(Some(url)) => pandoc.args([&format!("--asciimathml={}", url)]),
+            MathML(Some(url)) => pandoc.args([&format!("--mathml={}", url)]),
+            MimeTex(Some(url)) => pandoc.args([&format!("--mimetex={}", url)]),
+            WebTex(Some(url)) => pandoc.args([&format!("--webtex={}", url)]),
+            JsMath(Some(url)) => pandoc.args([&format!("--jsmath={}", url)]),
+            MathJax(Some(url)) => pandoc.args([&format!("--mathjax={}", url)]),
+            Katex(Some(url)) => pandoc.args([&format!("--katex={}", url)]),
             LatexMathML(None) => pandoc.args(["--latexmathml"]),
             AsciiMathML(None) => pandoc.args(["--asciimathml"]),
             MathML(None) => pandoc.args(["--mathml"]),
@@ -414,13 +414,13 @@ impl PandocOption {
             JsMath(None) => pandoc.args(["--jsmath"]),
             MathJax(None) => pandoc.args(["--mathjax"]),
             Katex(None) => pandoc.args(["--katex"]),
-            KatexStylesheet(ref url) => pandoc.args([&format!("--katex-stylesheet={}", url)]),
+            KatexStylesheet(url) => pandoc.args([&format!("--katex-stylesheet={}", url)]),
             GladTex => pandoc.args(["--gladtex"]),
             Trace => pandoc.args(["--trace"]),
             DumpArgs => pandoc.args(["--dump-args"]),
             IgnoreArgs => pandoc.args(["--ignore-args"]),
             Verbose => pandoc.args(["--verbose"]),
-            ResourcePath(ref paths) => {
+            ResourcePath(paths) => {
                 let delimiter = if cfg!(windows) { ";" } else { ":" };
                 let paths = paths
                     .iter()
@@ -428,11 +428,11 @@ impl PandocOption {
                     .join(delimiter);
                 pandoc.args([&format!("--resource-path={}", paths)])
             }
-            RuntimeSystem(ref rts_options) => {
+            RuntimeSystem(rts_options) => {
                 pandoc.args(["+RTS"]);
                 for option in rts_options {
                     match option {
-                        PandocRuntimeSystemOption::MaximumHeapMemory(ref s) => {
+                        PandocRuntimeSystemOption::MaximumHeapMemory(s) => {
                             pandoc.args([&format!("-M{}", s)]);
                         }
                     }
@@ -440,7 +440,7 @@ impl PandocOption {
                 pandoc.args(["-RTS"])
             }
             Sandbox => pandoc.args(["--sandbox"]),
-            EOL(ref eol) => pandoc.args([&format!("--eol={}", eol)]),
+            EOL(eol) => pandoc.args([&format!("--eol={}", eol)]),
         }
     }
 }
@@ -1207,7 +1207,7 @@ impl Pandoc {
 
     fn run(self) -> Result<Vec<u8>, PandocError> {
         let mut cmd = Command::new("pandoc");
-        if let Some((ref format, ref extensions)) = self.input_format {
+        if let Some((ref format, extensions)) = self.input_format {
             use std::fmt::Write;
             let mut arg = format.to_string();
             for extension in extensions {
@@ -1278,7 +1278,7 @@ impl Pandoc {
         // always capture stderr
         cmd.stderr(std::process::Stdio::piped());
 
-        if let Some((ref format, ref extensions)) = self.output_format {
+        if let Some((ref format, extensions)) = self.output_format {
             use std::fmt::Write;
             let mut arg = format.to_string();
             for extension in extensions {
@@ -1441,9 +1441,9 @@ impl std::convert::From<std::str::Utf8Error> for PandocError {
 
 impl std::fmt::Debug for PandocError {
     fn fmt(&self, fmt: &mut std::fmt::Formatter) -> Result<(), std::fmt::Error> {
-        match *self {
-            PandocError::IoErr(ref e) => write!(fmt, "{:?}", e),
-            PandocError::Err(ref e) => {
+        match self {
+            PandocError::IoErr(e) => write!(fmt, "{:?}", e),
+            PandocError::Err(e) => {
                 write!(fmt, "exit_code: {:?}", e.status.code())?;
                 write!(fmt, "stdout: {}", String::from_utf8_lossy(&e.stdout))?;
                 write!(fmt, "stderr: {}", String::from_utf8_lossy(&e.stderr))
@@ -1470,8 +1470,8 @@ impl std::fmt::Display for PandocError {
 
 impl std::error::Error for PandocError {
     fn cause(&self) -> Option<&dyn std::error::Error> {
-        match *self {
-            PandocError::IoErr(ref e) => Some(e),
+        match self {
+            PandocError::IoErr(e) => Some(e),
             _ => None,
         }
     }
